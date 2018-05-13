@@ -71,10 +71,38 @@ The following are the configuration properties required:
 
 ### Once the pre-configuration steps are complete, the **ADF.PublishAllAssets.ps1** can be invoked with the following arguments:
 
+* **env** : Environment Identifier (dev in this case)
+* **sourceFilesPath** : Path to ADFAssets folder relative to build artifacts directory.
+* **templateFilePath** : Path to Templates folder relative to build artifacts directory.
+* **deploymentFolderPath** : Path to UpdatedJsonTemplatesLocation folder relative to build artifacts directory.
+* **MLFileName** : ALM Experiments json file name.
+* **ClientId** : The app client Id of the service principal.
+* **resourceAppIdURI** : The resource app id uri of the service principal.
+* **TenantId** : The tenant Id.
+* **ClientKey** : The service principal client Key.
 
+### This script logs-in to Azure environment with provided service principal details and executes the following 4 PowerShell scripts in the same order:
 
+1. **Remove-ADF.AllAssets.PS1** :  This script removes all the data sets, linked services and pipelines in a given ADF service.
 
+* The script obtains all the items in ADF to be removed from **ADF.Parameters.Common.json** & the ADF details from **ADF.Parameters_dev.json**
+* It then iterates over each data set and pipeline obtained from the template file and deletes the same from ADF.
 
-The ADF automation script will get the AML experiment details from **ADF.Parameters_Dev.json**  & then generate linked service template for each AML experiment in **AMLExperiments** array object in **AMLExperiments.json** with the name as to **LS_name** for a given experiment name as **EXP_name** with its details corresponding to  web service endpoint and API key in **amlConfiguration** array of the **ADF.Parameters_Dev.json**  for given AML experiment matched by **amlName** property.
+2. **New-ADF.LinkedServicesDeployment.PS1** : This script deploys all linked services to ADF.
 
+* The script obtains all linked service configurations from **ADF.Parameters_dev.json** & all linked service template file names (which will also be used as the linked service names) from **ADF.Parameters.Common.json**
+* The script will create the storage, SQL & Batch linked service by parsing the storage, SQL & Batch linked service template files respectively, populating the necessary configuration values in the placeholders of the template file, saving the updated template file in destinationPath (always pointing to the path of the folder **UpdatedJsonTemplatesLocation**) and deploying the linked services.
+* The script will then create the AML linked service. It will fetch the AML experiment details from **ADF.Parameters_Dev.json**  & then generate linked service template for each AML experiment in **AMLExperiments** array object in **AMLExperiments.json** with the name being the same as **LS_name** for a given experiment name as **EXP_name** with its details corresponding to  web service endpoint and API key in **amlConfiguration** array of the **ADF.Parameters_Dev.json**  for given AML experiment matched by **amlName** property.
+Each AML experiment's linked service file is again saved in destinationPath (always pointing to the path of the folder **UpdatedJsonTemplatesLocation**) and the linked service for each experiment is deployed.
 
+3. **New-ADF.DatasetsDeployment.PS1** : This script deploys all the data sets to ADF.
+
+* The script obtains all ADF configurations from **ADF.Parameters_dev.json** & all data set template file names (which will also be used as the data set name) from **ADF.Parameters.Common.json**
+* It then iterates over each data set json template file and deploys the same.
+
+3. **New-ADF.PipelineDeployment.PS1** : This script deploys all the pipelines to ADF.
+
+* The script obtains all ADF configurations from **ADF.Parameters_dev.json** & all pipelines template file names (which will also be used as the pipeline name) from **ADF.Parameters.Common.json**
+* It then iterates over each pipeline json template file and deploys the same.
+
+**After successful execution, the desired ADF pipeline is deployed with updated configurations / changes.**
