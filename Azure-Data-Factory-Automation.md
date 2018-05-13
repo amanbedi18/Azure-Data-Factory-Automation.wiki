@@ -72,9 +72,9 @@ The following are the configuration properties required:
 ### Once the pre-configuration steps are complete, the **ADF.PublishAllAssets.ps1** can be invoked with the following arguments:
 
 * **env** : Environment Identifier (dev in this case)
-* **sourceFilesPath** : Path to ADFAssets folder relative to build artifacts directory.
-* **templateFilePath** : Path to Templates folder relative to build artifacts directory.
-* **deploymentFolderPath** : Path to UpdatedJsonTemplatesLocation folder relative to build artifacts directory.
+* **sourceFilesPath** : Path to **ADF Json Files** folder.
+* **templateFilePath** : Path to **Templates** folder.
+* **deploymentFolderPath** : Path to **UpdatedJsonTemplatesLocation** folder.
 * **MLFileName** : ALM Experiments json file name.
 * **ClientId** : The app client Id of the service principal.
 * **resourceAppIdURI** : The resource app id uri of the service principal.
